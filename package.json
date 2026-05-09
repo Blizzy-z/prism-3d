@@ -1,0 +1,44 @@
+{
+  "name": "prism-3d",
+  "version": "1.0.0",
+  "description": "Prism — a 3D creation app with armature, animation, shading, and import/export",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --mac",
+    "pack": "electron-builder --dir"
+  },
+  "keywords": [],
+  "author": "Blizzy-z",
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.0.0"
+  },
+  "dependencies": {
+    "electron-updater": "^6.3.0",
+    "three": "^0.169.0"
+  },
+  "build": {
+    "appId": "com.blizzyz.prism",
+    "productName": "Prism",
+    "files": [
+      "src/**/*",
+      "assets/**/*",
+      "node_modules/**/*"
+    ],
+    "mac": {
+      "category": "public.app-category.graphics-design",
+      "icon": "assets/icon.icns",
+      "target": [
+        { "target": "dmg", "arch": ["arm64", "x64"] },
+        { "target": "zip", "arch": ["arm64", "x64"] }
+      ]
+    },
+    "publish": {
+      "provider": "github",
+      "owner": "Blizzy-z",
+      "repo": "prism-3d"
+    }
+  }
+}

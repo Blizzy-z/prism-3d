@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Prism</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app">
+
+    <!-- Titlebar -->
+    <div id="titlebar">
+      <div id="titlebar-spacer"></div>
+      <div id="titlebar-title">Prism</div>
+      <div id="titlebar-right">
+        <div id="update-badge" class="hidden">
+          Update ready — <span id="install-update">Restart</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toolbar -->
+    <div id="toolbar">
+      <div class="tool-group">
+        <button class="tool-btn active" data-tool="select"    title="Select (Q)">&#9654;</button>
+        <button class="tool-btn"        data-tool="move"      title="Move (W)">&#8597;</button>
+        <button class="tool-btn"        data-tool="rotate"    title="Rotate (E)">&#8635;</button>
+        <button class="tool-btn"        data-tool="scale"     title="Scale (R)">&#8691;</button>
+      </div>
+      <div class="tool-sep"></div>
+      <div class="tool-group">
+        <button class="tool-btn"  id="btn-wireframe"   title="Wireframe (Z)">&#9641;</button>
+        <button class="tool-btn"  id="btn-grid"        title="Grid (G)">&#9783;</button>
+        <button class="tool-btn"  id="btn-bones"       title="Bones (B)">&#9900;</button>
+      </div>
+      <div class="tool-sep"></div>
+      <div class="tool-group" id="mode-btns">
+        <button class="mode-btn active" data-mode="object">Object</button>
+        <button class="mode-btn"        data-mode="edit">Edit</button>
+        <button class="mode-btn"        data-mode="pose">Pose</button>
+      </div>
+      <div class="tool-sep"></div>
+      <div class="tool-group">
+        <button class="tool-btn" id="btn-play" title="Play animation">&#9654;</button>
+        <span id="frame-display">Frame: 0</span>
+      </div>
+      <div style="flex:1"></div>
+      <div class="tool-group">
+        <button class="small-btn" id="btn-flux">Flux Editor</button>
+        <button class="small-btn" id="btn-render">Render</button>
+      </div>
+    </div>
+
+    <!-- Main workspace -->
+    <div id="workspace">
+
+      <!-- Left: Outliner -->
+      <div id="outliner" class="panel">
+        <div class="panel-header">
+          <span>Outliner</span>
+          <button class="panel-btn" id="add-object-btn" title="Add object">+</button>
+        </div>
+        <div id="outliner-list"></div>
+        <div id="add-menu" class="dropdown hidden">
+          <div class="dropdown-item" data-action="mesh-cube">Mesh → Cube</div>
+          <div class="dropdown-item" data-action="mesh-sphere">Mesh → Sphere</div>
+          <div class="dropdown-item" data-action="mesh-cylinder">Mesh → Cylinder</div>
+          <div class="dropdown-item" data-action="mesh-plane">Mesh → Plane</div>
+          <div class="dropdown-sep"></div>
+          <div class="dropdown-item" data-action="armature">Armature</div>
+          <div class="dropdown-item" data-action="camera">Camera</div>
+          <div class="dropdown-item" data-action="light-point">Point Light</div>
+          <div class="dropdown-item" data-action="light-dir">Directional Light</div>
+        </div>
+      </div>
+
+      <!-- Center: Viewport -->
+      <div id="viewport-container">
+        <canvas id="viewport"></canvas>
+        <div id="viewport-overlay">
+          <div id="viewport-info"></div>
+          <div id="viewport-axes">
+            <canvas id="axes-canvas" width="80" height="80"></canvas>
+          </div>
+        </div>
+        <div id="flux-panel" class="hidden">
+          <div class="panel-header">
+            <span>Flux Script</span>
+            <button id="flux-run-btn">Run</button>
+            <button id="flux-close-btn">✕</button>
+          </div>
+          <textarea id="flux-editor" spellcheck="false"># Flux script — controls the scene
+scene "my_scene"
+
+mesh "cube"
+  vertices: auto
+  material: "default"
+</textarea>
+        </div>
+      </div>
+
+      <!-- Right: Properties -->
+      <div id="properties" class="panel">
+        <div class="panel-header"><span>Properties</span></div>
+        <div id="properties-content">
+          <div class="prop-empty">Select an object</div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Bottom: Timeline -->
+    <div id="timeline-container">
+      <div id="timeline-header">
+        <span class="tl-label">Timeline</span>
+        <input type="number" id="tl-start" value="0"  min="0"   title="Start frame" />
+        <span>–</span>
+        <input type="number" id="tl-end"   value="120" min="1"  title="End frame" />
+        <span class="tl-label">fps</span>
+        <input type="number" id="tl-fps"   value="30"  min="1" max="120" title="FPS" />
+        <button id="tl-prev" title="Prev frame">&#9664;</button>
+        <button id="tl-play" title="Play">&#9654;</button>
+        <button id="tl-next" title="Next frame">&#9654;&#9654;</button>
+      </div>
+      <div id="timeline-scroll">
+        <canvas id="timeline-canvas"></canvas>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Three.js from node_modules via file protocol -->
+  <script>
+    // resolve three.js path for packaged and dev environments
+    if (typeof require !== 'undefined') {
+      const path = require('path')
+      const script = document.createElement('script')
+      // Try CDN first (dev), fall back to local
+      script.src = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js'
+      script.onerror = () => {
+        const s2 = document.createElement('script')
+        s2.src = '../node_modules/three/build/three.min.js'
+        document.head.appendChild(s2)
+      }
+      document.head.appendChild(script)
+    }
+  </script>
+  <script src="viewport.js" defer></script>
+  <script src="outliner.js" defer></script>
+  <script src="properties.js" defer></script>
+  <script src="timeline.js" defer></script>
+  <script src="app.js" defer></script>
+</body>
+</html>
